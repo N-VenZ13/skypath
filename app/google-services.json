@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "877579539021",
+    "project_id": "skypath-7163f",
+    "storage_bucket": "skypath-7163f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:877579539021:android:cfe2202244d9b0d4cc8204",
+        "android_client_info": {
+          "package_name": "com.example.skypath"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCh5EjLgxwfaeO3CDBl7_BhHMzm09nwJzY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
