@@ -11,18 +11,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.skypath.ui.component.WeatherCard
-import com.example.skypath.utils.GeoUtils
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RouteScreen(
     viewModel: RouteWeatherViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    // Testing (Jakarta -> Bandung, 3 Jam)
-    val startPos = GeoUtils.Coordinate(-6.1751, 106.8272)
-    val destPos = GeoUtils.Coordinate(-7.2504, 112.7688)
-    val travelTime = 12.0
+    // State untuk menyimpan ketikan user di kotak teks
+    var originCity by remember { mutableStateOf("") }
+    var destinationCity by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -32,49 +31,88 @@ fun RouteScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(text = "SkyPath AI 🌤️", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-        Text(text = "Mitigasi Rute Cerdas untuk Pemotor")
+        Text(text = "Prediksi Cuaca Rute Pemotor")
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // --- FORM INPUT KOTA ---
+        OutlinedTextField(
+            value = originCity,
+            onValueChange = { originCity = it },
+            label = { Text("Kota Asal (Contoh: Jakarta)") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedTextField(
+            value = destinationCity,
+            onValueChange = { destinationCity = it },
+            label = { Text("Kota Tujuan (Contoh: Bandung)") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Button(
-            onClick = { viewModel.analyzeRouteWeather(startPos, destPos, travelTime) },
+            // Memanggil fungsi ViewModel yang baru dengan teks dari kotak input
+            onClick = { viewModel.analyzeRouteByCity(originCity, destinationCity) },
             modifier = Modifier.fillMaxWidth(),
-            enabled = !uiState.isLoading && !uiState.isAiLoading
+            enabled = !uiState.isLoading && !uiState.isAiLoading && originCity.isNotBlank() && destinationCity.isNotBlank()
         ) {
-            Text(if (uiState.isLoading) "Mengambil Data Satelit..." else "Mulai Analisis Rute")
+            Text(if (uiState.isLoading) "Mencari Rute..." else "Analisis Rute")
         }
 
-        // ------------------------------------
-
-
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         if (uiState.isLoading) {
             CircularProgressIndicator()
         }
 
-        uiState.errorMessage?.let { error ->
-            Text(text = error, color = MaterialTheme.colorScheme.error)
+        // Menampilkan Error ATAU Info Jarak (Kita akali variabel errorMessage)
+        uiState.errorMessage?.let { msg ->
+            Text(
+                text = msg,
+                color = if (msg.contains("Jarak")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
         }
 
-        // Tampilkan 3 Kartu Cuaca
+        // --- TAMPILAN KARTU CUACA & AI (SAMA SEPERTI SEBELUMNYA) ---
         if (uiState.originWeather != null && uiState.midWeather != null && uiState.destinationWeather != null) {
-            WeatherCard(title = "📍 Titik Awal (Berangkat)", weatherData = uiState.originWeather!!)
+            // Kartu 1: Asal
+            WeatherCard(
+                title = "📍 Titik Awal ($originCity) - Berangkat",
+                weatherData = uiState.originWeather!!,
+                exactTime = uiState.exactOriginTime // <-- TAMBAHKAN INI
+            )
             Spacer(modifier = Modifier.height(12.dp))
-            WeatherCard(title = "🛣️ Titik Tengah (Perjalanan)", weatherData = uiState.midWeather!!)
+
+            // Kartu 2: Tengah
+            WeatherCard(
+                title = "🛣️ Titik Tengah (Perjalanan)",
+                weatherData = uiState.midWeather!!,
+                exactTime = uiState.exactMidTime // <-- TAMBAHKAN INI
+            )
             Spacer(modifier = Modifier.height(12.dp))
-            WeatherCard(title = "🏁 Tujuan (Waktu Tiba)", weatherData = uiState.destinationWeather!!)
+
+            // Kartu 3: Tujuan
+            WeatherCard(
+                title = "🏁 Tujuan ($destinationCity) - Tiba",
+                weatherData = uiState.destinationWeather!!,
+                exactTime = uiState.exactDestTime // <-- TAMBAHKAN INI
+            )
 
             Spacer(modifier = Modifier.height(24.dp))
-            HorizontalDivider(thickness = 2.dp) // Garis pembatas
+            HorizontalDivider(thickness = 2.dp)
             Spacer(modifier = Modifier.height(24.dp))
 
-            // --- BAGIAN AI GEMINI ---
             if (uiState.isAiLoading) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(modifier = Modifier.size(24.dp), color = MaterialTheme.colorScheme.secondary)
                     Spacer(modifier = Modifier.width(12.dp))
-                    Text(text = "🧠 SkyPath AI sedang menganalisis keamanan rute...", style = MaterialTheme.typography.bodyMedium)
+                    Text(text = "🧠 SkyPath AI sedang menghitung...", style = MaterialTheme.typography.bodyMedium)
                 }
             }
 
@@ -89,12 +127,7 @@ fun RouteScreen(
                             Text(text = "🤖 AI Trip Briefing", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
                         }
                         Spacer(modifier = Modifier.height(12.dp))
-                        // Teks hasil Gemini AI
-                        Text(
-                            text = briefing,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
+                        Text(text = briefing, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
                     }
                 }
                 Spacer(modifier = Modifier.height(32.dp))

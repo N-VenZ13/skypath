@@ -8,6 +8,7 @@ import com.example.skypath.domain.repository.WeatherRepository
 import com.example.skypath.utils.Resource
 import retrofit2.HttpException
 import java.io.IOException
+import com.example.skypath.utils.GeoUtils
 
 class WeatherRepositoryImpl(
     private val api: WeatherApi
@@ -38,6 +39,26 @@ class WeatherRepositoryImpl(
         } catch (e: Exception) {
             Log.e("WeatherRepo", "Unknown Error: ${e.localizedMessage}")
             Resource.Error("Terjadi kesalahan sistem: ${e.localizedMessage}")
+        }
+    }
+
+    // TAMBAHKAN FUNGSI INI DI BAWAHNYA:
+    override suspend fun getCoordinates(cityName: String): Resource<GeoUtils.Coordinate> {
+        return try {
+            val response = api.getCoordinatesByCity(
+                cityName = "$cityName,ID", // Fokus cari di Indonesia
+                apiKey = BuildConfig.WEATHER_API_KEY
+            )
+
+            val body = response.body()
+            if (response.isSuccessful && !body.isNullOrEmpty()) {
+                val location = body.first()
+                Resource.Success(GeoUtils.Coordinate(location.lat, location.lon))
+            } else {
+                Resource.Error("Kota '$cityName' tidak ditemukan.")
+            }
+        } catch (e: Exception) {
+            Resource.Error("Gagal mencari lokasi: ${e.localizedMessage}")
         }
     }
 }

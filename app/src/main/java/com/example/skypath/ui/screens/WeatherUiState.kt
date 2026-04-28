@@ -8,9 +8,14 @@ data class WeatherUiState(
     val originWeather: ForecastDTO? = null,
     val midWeather: ForecastDTO? = null,
     val destinationWeather: ForecastDTO? = null,
-    val errorMessage: String? = null,
 
-    // -- TAMBAHKAN DUA BARIS INI UNTUK AI --
+    // --- TAMBAHKAN 3 BARIS INI ---
+    val exactOriginTime: String = "",
+    val exactMidTime: String = "",
+    val exactDestTime: String = "",
+    // ----------------------------
+
+    val errorMessage: String? = null,
     val isAiLoading: Boolean = false,
     val aiBriefing: String? = null
 )

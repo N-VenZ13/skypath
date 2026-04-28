@@ -3,6 +3,7 @@ package com.example.skypath.ui.component
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +18,7 @@ import com.example.skypath.data.model.ForecastDTO
 fun WeatherCard(
     title: String,
     weatherData: ForecastDTO,
+    exactTime: String, // <-- TAMBAHKAN PARAMETER INI
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -55,11 +57,22 @@ fun WeatherCard(
             }
 
             Spacer(modifier = Modifier.height(8.dp))
-
-            // Info Tambahan yang krusial untuk motor
             Text(text = "Kecepatan Angin: ${weatherData.wind.speed} m/s", style = MaterialTheme.typography.bodyMedium)
             Text(text = "Jarak Pandang: ${weatherData.visibility / 1000} km", style = MaterialTheme.typography.bodyMedium)
-            Text(text = "Prediksi Waktu: ${weatherData.dtTxt}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+
+            // --- UBAH BAGIAN PALING BAWAH INI ---
+            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+            Text(
+                text = "⏱️ Estimasi Tiba: Jam $exactTime",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = "(Mencocokkan data satelit terdekat: ${weatherData.dtTxt})",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

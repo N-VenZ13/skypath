@@ -31,4 +31,28 @@ object GeoUtils {
             lon = Math.toDegrees(midLon)
         )
     }
+
+    fun calculateDistance(start: Coordinate, end: Coordinate): Double {
+        val earthRadiusKm = 6371.0
+
+        val dLat = Math.toRadians(end.lat - start.lat)
+        val dLon = Math.toRadians(end.lon - start.lon)
+
+        val lat1 = Math.toRadians(start.lat)
+        val lat2 = Math.toRadians(end.lat)
+
+        val a = sin(dLat / 2) * sin(dLat / 2) +
+                sin(dLon / 2) * sin(dLon / 2) * cos(lat1) * cos(lat2)
+        val c = 2 * atan2(sqrt(a), sqrt(1 - a))
+
+        return earthRadiusKm * c
+    }
+
+    /**
+     * Menghitung estimasi waktu tempuh (dalam jam).
+     * Asumsi kecepatan rata-rata motor di jalan raya/antar kota adalah 50 km/jam.
+     */
+    fun calculateEstimatedTime(distanceKm: Double, avgSpeedKmh: Double = 50.0): Double {
+        return distanceKm / avgSpeedKmh
+    }
 }
